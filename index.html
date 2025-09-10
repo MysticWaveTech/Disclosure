@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Transformation Path — Overton Window Slider</title>
+<style>
+  :root{
+    --bg:#071018; --card:#0f1720; --muted:#24303a; --accent:#00d2ff; --gold:#ffcc36;
+    --glass: rgba(255,255,255,0.04);
+  }
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Arial; background:
+    linear-gradient(180deg,#051420 0%, #071018 100%); color:#e6f0f6;}
+  .wrap{max-width:1100px;margin:18px auto;padding:18px;display:grid;grid-template-columns:1fr;gap:14px}
+  header{display:flex;align-items:center;gap:12px}
+  h1{font-size:20px;margin:0;color:var(--gold)}
+  p.lead{margin:0;color:#a8c6d2}
+  .app{display:grid;grid-template-columns: 1fr 360px; gap:14px;}
+  @media (max-width:900px){ .app{grid-template-columns:1fr} .right{order:2} }
+  .panel{background:linear-gradient(180deg,var(--card), #0b1116); border-radius:12px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,0.6)}
+  .steps{display:flex;flex-direction:column;gap:10px}
+  .step{background:var(--glass);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;border:1px solid rgba(255,255,255,0.02)}
+  .step h3{margin:0;font-size:15px;color:var(--accent)}
+  .meta{font-size:12px;color:#9cc7d8}
+  /* slider UI */
+  .right{display:flex;flex-direction:column;gap:12px}
+  .window{display:flex;gap:8px;align-items:center}
+  .labels{display:flex;justify-content:space-between;font-size:12px;color:#8fb6c7;margin-top:4px}
+  input[type=range]{width:100%;-webkit-appearance:none;background:transparent;height:36px}
+  input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:999px;background:linear-gradient(90deg,#12313a 0%, #0a3241 100%);}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;margin-top:-8px;width:28px;height:28px;border-radius:50%;background:linear-gradient(180deg,var(--gold),#ffb94d);box-shadow:0 6px 18px rgba(0,0,0,0.6)}
+  .scale{font-size:12px;color:#97bfcf}
+  .preview{background:linear-gradient(180deg, rgba(0,0,0,0.2), transparent); padding:12px;border-radius:10px;border:1px dashed rgba(255,255,255,0.03)}
+  .note{font-size:12px;color:#bcd;line-height:1.35}
+  footer{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:#9bb9c9}
+  .credit{opacity:0.8}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Transformation Path — Overton Window</h1>
+      <p class="lead">Slide from speculative → pragmatic wording; watch each step reframe to match public acceptability.</p>
+    </header>
+
+    <div class="app">
+      <div class="panel">
+        <div class="steps" id="steps">
+          <!-- steps injected by JS -->
+        </div>
+      </div>
+
+      <div class="right panel">
+        <div>
+          <label class="meta">Overton Window</label>
+          <div class="window">
+            <input id="slider" type="range" min="0" max="100" value="50" />
+          </div>
+          <div class="labels"><span>Fringe</span><span>Acceptable</span><span>Policy</span></div>
+          <div class="scale">Position: <span id="posLabel">Moderate</span> — <span id="percent">50%</span></div>
+        </div>
+
+        <div style="margin-top:12px" class="preview" id="preview">
+          <strong style="color:var(--accent)">Live preview</strong>
+          <div id="liveText" style="margin-top:8px" class="note">Move the slider to reframe the transformation steps.</div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="note">Use this to generate language that fits contexts: speculative writing, creative fiction, research framing, public policy briefs, or onboarding material. The slider changes tone and certainty.</div>
+        </div>
+
+        <footer>
+          <div class="credit">No psychology. Field & material framing only.</div>
+          <div>v1.0</div>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+<script>
+/*
+ Overton reframer for the 6-step non-destructive transformation path.
+ Each step has variants: 0..20 (fringe/speculative), 21..40 (conceptual), 41..60 (moderate), 61..80 (applied), 81..100 (policy/practical)
+*/
+const stepsDef = [
+  {title:'Recognition of Significance',
+   variants:[
+    "A spontaneous focal resonance ignites, singling a locus of potent significance (esoteric trigger).",
+    "A directed attention node engages, concentrating field intent at a locus (conceptual framing).",
+    "Attention focuses on a target, activating local processes of change (practical description).",
+    "Practitioners intentionally mark a site of priority to allocate resources or intervention (applied editorial).",
+    "An identified priority is formally recorded and triaged for coordinated action (policy / protocol language)."
+   ]},
+  {title:'Shift of Contrast',
+   variants:[
+    "Photon textures ripple, producing spectral demarcations that betray alternate phase boundaries.",
+    "Local illumination and surface response adjust, creating perceptual separations in texture and depth.",
+    "Light, shadow and surface contrast are modulated to reveal or mask structural detail.",
+    "Controlled lighting and material cues are used to emphasize or de-emphasize features for operational clarity.",
+    "Standards for environmental lighting and visual cues are applied to guide observation and safety checks."
+   ]},
+  {title:'Overlay of Phases',
+   variants:[
+    "Two coexistent field-states are sustained: real and potential, forming a half-portal interface.",
+    "A transient dual-state is induced where an object occupies an overlapping actual/possible configuration.",
+    "A temporary intermediate state is held, allowing inspection and controlled transition between states.",
+    "A managed staging state is implemented to permit stepwise reconfiguration without structural loss.",
+    "A formal staging protocol is used to transition components between configurations with integrity guarantees."
+   ]},
+  {title:'Repositioning of Weight',
+   variants:[
+    "Apparent inertia rethreads along braided micro-orbits, relocating weight without material erasure.",
+    "Perceived mass vectors are redirected so the locus assumes a new spatial relation to the field.",
+    "Weight or placement is adjusted through controlled redistribution of contact forces and support.",
+    "Operational procedures reallocate loads and support points to reposition objects safely.",
+    "Engineered load transfer protocols are executed to move mass while preserving structural continuity."
+   ]},
+  {title:'Re-Coherence',
+   variants:[
+    "Field-phase collapses back into a cohesive pattern; forms reacquire finished density and signature.",
+    "The overlapping states resolve; the selected configuration gains coherent structural definition.",
+    "The transient overlay settles into a stable configuration and the system returns to steady operation.",
+    "Verification and stabilization steps are run to confirm integrity and return to operational baseline.",
+    "Post-transition validation and certification ensure the item or system meets continuity and safety standards."
+   ]},
+  {title:'Integration',
+   variants:[
+    "The new resonance is woven into the broader lattice; echoes persist as higher-order signatures.",
+    "The adjusted locus reattaches to surrounding field nodes, propagating updated relevance across the mesh.",
+    "The change is integrated into routine function; neighbouring nodes update to the new state.",
+    "System records, routines and training are updated so downstream processes reflect the change.",
+    "Governance, logs, and maintenance workflows are updated to institutionalize the new configuration."
+   ]}
+];
+
+// build DOM
+const stepsContainer = document.getElementById('steps');
+stepsDef.forEach((s, idx)=>{
+  const el = document.createElement('div'); el.className='step';
+  el.dataset.idx = idx;
+  el.innerHTML = `<h3>${s.title}</h3><div class="meta" id="meta-${idx}"></div><div id="text-${idx}" class="note"></div>`;
+  stepsContainer.appendChild(el);
+});
+
+// utility to choose variant index based on slider
+function variantIndexFromValue(v){
+  // map 0..100 into variant indices 0..4
+  if(v <= 20) return 0;
+  if(v <= 40) return 1;
+  if(v <= 60) return 2;
+  if(v <= 80) return 3;
+  return 4;
+}
+
+function labelFromValue(v){
+  if(v<=20) return 'Fringe / Speculative';
+  if(v<=40) return 'Conceptual';
+  if(v<=60) return 'Moderate';
+  if(v<=80) return 'Applied';
+  return 'Policy / Institutional';
+}
+
+// initial render
+const slider = document.getElementById('slider');
+const posLabel = document.getElementById('posLabel');
+const percent = document.getElementById('percent');
+const liveText = document.getElementById('liveText');
+
+function render(v){
+  const idx = variantIndexFromValue(v);
+  stepsDef.forEach((s,i)=>{
+    const text = s.variants[idx];
+    document.getElementById(`text-${i}`).textContent = text;
+    document.getElementById(`meta-${i}`).textContent = `Tone: ${labelFromValue(v)}`;
+  });
+  posLabel.textContent = labelFromValue(v);
+  percent.textContent = `${v}%`;
+  // build a short combined live preview
+  const lines = stepsDef.map((s,i)=>`${i+1}. ${s.variants[idx]}`);
+  liveText.textContent = lines.join(' ');
+}
+
+slider.addEventListener('input', (e)=>{
+  render(Number(e.target.value));
+});
+
+// init
+render(Number(slider.value));
+
+</script>
+</body>
+</html>
